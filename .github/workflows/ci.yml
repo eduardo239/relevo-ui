@@ -1,0 +1,42 @@
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run docs:build
+
+      # Instala o pacote como um usuário faria, para pegar arquivo que faltou no .tgz.
+      - name: Conferir o pacote no app de exemplo
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          cd examples/vite-app
+          npm install "$RUNNER_TEMP"/relevo-ui-*.tgz
+          npm run build

@@ -1,0 +1,40 @@
+# Publica no npm quando uma tag de versão chega, como v0.11.1.
+# Usa "trusted publishing": não precisa de token nem de segredo no GitHub.
+# O nome deste arquivo faz parte do cadastro no npmjs.com. Se renomear, atualize lá.
+name: Publicar no npm
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Conferir se a tag bate com o package.json
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::A tag é $GITHUB_REF_NAME, mas o package.json está em $version."
+            exit 1
+          fi
+
+      - run: npm ci
+      # O prepublishOnly confere os tipos, roda os testes e gera o dist/.
+      - run: npm publish

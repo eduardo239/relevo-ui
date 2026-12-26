@@ -1,0 +1,112 @@
+/* Registradas para que o degradê das teclas se misture de uma cor à outra, em vez de trocar de repente. */
+@property --rv-g1 { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --rv-g2 { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --rv-g3 { syntax: "<color>"; inherits: false; initial-value: transparent; }
+
+/* Valores que não mudam entre temas. As cores vêm de src/themes.ts. */
+:root,
+[data-rv-theme] {
+  --rv-text-xs: 0.8125rem;
+  --rv-text-sm: 0.875rem;
+  --rv-text-md: 1rem;
+  --rv-text-lg: 1.125rem;
+  --rv-text-xl: 1.5rem;
+  --rv-text-2xl: 2rem;
+  --rv-text-display: clamp(2.5rem, 1.9rem + 3vw, 4rem);
+  --rv-space-1: 4px;
+  --rv-space-2: 8px;
+  --rv-space-3: 12px;
+  --rv-space-4: 16px;
+  --rv-space-5: 24px;
+  --rv-space-6: 32px;
+  --rv-space-7: 48px;
+  --rv-space-8: 64px;
+  /* Movimento: rápido para resposta ao toque, suave para o que muda de lugar */
+  --rv-speed: 180ms;
+  --rv-speed-slow: 340ms;
+  --rv-ease: cubic-bezier(0.3, 0.7, 0.2, 1);
+  --rv-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+:root {
+  --rv-depth: 1;
+}
+
+/*
+ * A luz. Um único foco no alto à esquerda ilumina tudo:
+ * lightA/shadeA ajustam a força por tema, --rv-depth multiplica a altura.
+ */
+:root,
+[data-rv-theme] {
+  --rv-d: calc(1px * var(--rv-depth));
+  --rv-hi: rgb(var(--rv-light) / calc(0.85 * var(--rv-light-alpha)));
+  --rv-hi-soft: rgb(var(--rv-light) / calc(0.5 * var(--rv-light-alpha)));
+  --rv-lo-1: rgb(var(--rv-shade) / calc(0.11 * var(--rv-shade-alpha)));
+  --rv-lo-2: rgb(var(--rv-shade) / calc(0.15 * var(--rv-shade-alpha)));
+  --rv-lo-3: rgb(var(--rv-shade) / calc(0.22 * var(--rv-shade-alpha)));
+
+  /* aresta: fio claro onde a luz bate, fio escuro no lado oposto */
+  --rv-rim: inset 1px 1px 1px var(--rv-hi), inset -1px -1px 1px var(--rv-lo-1);
+
+  --rv-raise-1: var(--rv-rim), 0 1px 1px var(--rv-lo-1), calc(1 * var(--rv-d)) calc(1 * var(--rv-d)) calc(2 * var(--rv-d)) var(--rv-lo-1), calc(-1 * var(--rv-d)) calc(-1 * var(--rv-d)) calc(2 * var(--rv-d)) var(--rv-hi-soft);
+  --rv-raise-2: var(--rv-rim), 0 1px 1px var(--rv-lo-1), calc(2 * var(--rv-d)) calc(3 * var(--rv-d)) calc(7 * var(--rv-d)) var(--rv-lo-2), calc(-2 * var(--rv-d)) calc(-2 * var(--rv-d)) calc(6 * var(--rv-d)) var(--rv-hi-soft);
+  --rv-raise-3: var(--rv-rim), 0 1px 2px var(--rv-lo-1), calc(4 * var(--rv-d)) calc(6 * var(--rv-d)) calc(14 * var(--rv-d)) var(--rv-lo-2), calc(-3 * var(--rv-d)) calc(-3 * var(--rv-d)) calc(9 * var(--rv-d)) var(--rv-hi-soft);
+  --rv-raise-4: var(--rv-rim), 0 2px 3px var(--rv-lo-1), calc(6 * var(--rv-d)) calc(10 * var(--rv-d)) calc(24 * var(--rv-d)) var(--rv-lo-2), calc(-4 * var(--rv-d)) calc(-4 * var(--rv-d)) calc(14 * var(--rv-d)) var(--rv-hi-soft);
+  --rv-raise-5: var(--rv-rim), 0 2px 5px var(--rv-lo-1), calc(8 * var(--rv-d)) calc(18 * var(--rv-d)) calc(40 * var(--rv-d)) var(--rv-lo-3), calc(-3 * var(--rv-d)) calc(-3 * var(--rv-d)) calc(14 * var(--rv-d)) var(--rv-hi-soft);
+
+  /* escavado: a sombra cai para dentro, a borda de baixo pega luz */
+  --rv-carve: inset calc(1 * var(--rv-d)) calc(2 * var(--rv-d)) calc(4 * var(--rv-d)) var(--rv-lo-2), inset calc(-1 * var(--rv-d)) calc(-1 * var(--rv-d)) calc(2 * var(--rv-d)) var(--rv-hi-soft), 1px 1px 1px var(--rv-hi-soft);
+  --rv-carve-deep: inset calc(2 * var(--rv-d)) calc(3 * var(--rv-d)) calc(8 * var(--rv-d)) var(--rv-lo-2), inset calc(-1 * var(--rv-d)) calc(-2 * var(--rv-d)) calc(4 * var(--rv-d)) var(--rv-hi-soft), 1px 1px 1px var(--rv-hi-soft);
+
+  --rv-rim-primary: inset 0 1px 1px rgb(255 255 255 / 0.45), inset 0 -1px 2px rgb(0 0 0 / 0.1);
+  --rv-aura: 0 0 0 1px rgb(var(--rv-glow) / 0.35), 0 0 14px rgb(var(--rv-glow) / 0.36);
+  --rv-halo: 0 2px 9px rgb(var(--rv-glow) / 0.24);
+  --rv-ring: 0 0 0 2px var(--rv-surface), 0 0 0 4.5px var(--rv-focus), 0 0 12px rgb(var(--rv-glow) / 0.4);
+  --rv-edge: transparent;
+}
+
+/*
+ * Acabamento das peças. Com degradê, a face clareia de leve onde a luz bate; liso, é uma cor só, e o volume fica por conta da borda e da sombra.
+ * O atributo funciona no provider ou em qualquer elemento.
+ */
+:root,
+[data-rv-theme],
+[data-rv-finish="gradient"] {
+  /* Só um sopro de luz: a face varia poucos tons e nunca fica mais escura que o material. */
+  --rv-face-1: color-mix(in srgb, var(--rv-surface-hi) 74%, var(--rv-surface));
+  --rv-face-2: color-mix(in srgb, var(--rv-surface-hi) 50%, var(--rv-surface));
+  --rv-face-3: color-mix(in srgb, var(--rv-surface-hi) 26%, var(--rv-surface));
+  --rv-lit-1: color-mix(in srgb, var(--rv-primary-hi) 34%, var(--rv-primary));
+  --rv-lit-3: color-mix(in srgb, var(--rv-primary-lo) 34%, var(--rv-primary));
+  --rv-lift: 5%;
+  --rv-area-1: 0.34;
+  --rv-area-2: 0.08;
+  --rv-fill: linear-gradient(150deg, var(--rv-face-1), var(--rv-face-2) 48%, var(--rv-face-3));
+  --rv-ball: radial-gradient(circle at 34% 28%, var(--rv-face-1), var(--rv-face-2) 58%, var(--rv-face-3));
+  --rv-fill-primary: linear-gradient(170deg, var(--rv-lit-1), var(--rv-primary) 50%, var(--rv-lit-3));
+}
+[data-rv-finish="solid"] {
+  --rv-face-2: color-mix(in srgb, var(--rv-surface-hi) 55%, var(--rv-surface));
+  --rv-face-1: var(--rv-face-2);
+  --rv-face-3: var(--rv-face-2);
+  --rv-lit-1: var(--rv-primary);
+  --rv-lit-3: var(--rv-primary);
+  --rv-lift: 0%;
+  --rv-area-1: 0.24;
+  --rv-area-2: 0.24;
+  --rv-fill: var(--rv-face-2);
+  --rv-ball: var(--rv-face-2);
+  --rv-fill-primary: var(--rv-primary);
+}
+
+[data-rv-contrast="more"],
+[data-rv-contrast="more"] [data-rv-theme] {
+  --rv-edge: var(--rv-ink-soft);
+  --rv-control-edge: var(--rv-ink-soft);
+}
+@media (prefers-contrast: more) {
+  :root,
+  [data-rv-theme] {
+    --rv-edge: var(--rv-ink-soft);
+    --rv-control-edge: var(--rv-ink-soft);
+  }
+}
