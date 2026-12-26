@@ -108,7 +108,7 @@ Luz, sombra, texto e foco são derivados das duas cores e ajustados até passar 
 
 Campos nativos (`Input`, `Textarea`, `Checkbox`, `Switch`) usam `onChange` com o evento. As demais peças usam `onValueChange` e entregam o valor direto.
 
-A documentação interativa, com exemplos e todas as propriedades, fica em `docs/`: rode `npm run docs:dev`.
+A documentação interativa, com exemplos e todas as propriedades, está em [eduardo239.github.io/relevo-ui](https://eduardo239.github.io/relevo-ui/). O código dela fica em `docs/`: rode `npm run docs:dev` para editar. Cada push na `main` atualiza a página.
 
 ## Navegadores
 
