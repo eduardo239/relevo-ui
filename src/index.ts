@@ -20,6 +20,7 @@ export * from "./components/Nav.js";
 export * from "./components/Link.js";
 export * from "./components/SocialButton.js";
 export * from "./components/Display.js";
+export * from "./components/List.js";
 export { Alert, Progress, ProgressRing, Spinner, Skeleton } from "./components/Feedback.js";
 export type { AlertProps, AlertTone, ProgressProps, ProgressRingProps, SpinnerProps, SkeletonProps } from "./components/Feedback.js";
 export { useToast, type ToastOptions } from "./components/Toast.js";

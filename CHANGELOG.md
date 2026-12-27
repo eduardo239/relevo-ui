@@ -1,5 +1,10 @@
 # Mudanças
 
+## 0.12.0
+
+- Componente novo: `List`, com `ListItem` e `ListSection`. Quatro aparências, linhas clicáveis, controles independentes, item selecionado e marcadores para texto.
+- Documentação no ar em https://eduardo239.github.io/relevo-ui/.
+
 ## 0.11.1
 
 - Autor, repositório e endereço para relatar problemas no `package.json`.

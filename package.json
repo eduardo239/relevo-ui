@@ -1,6 +1,6 @@
 {
   "name": "relevo-ui",
-  "version": "0.11.1",
+  "version": "0.12.0",
   "description": "Design system 3D para React: componentes táteis, quatro temas prontos, acessíveis e sem dependências.",
   "keywords": [
     "react",

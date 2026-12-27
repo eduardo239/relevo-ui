@@ -76,6 +76,61 @@ button.rv-chip:active:not(:disabled) { transform: scale(0.96); transition-durati
 .rv-avatars { display: inline-flex; }
 .rv-avatars > * + * { margin-left: -10px; }
 
+/* List: a linha inteira responde ao clique porque o link (ou botão) do título se estende sobre ela */
+.rv-rows { --rv-rows-r: max(6px, calc(var(--rv-radius-card) - 8px)); display: grid; align-content: start; min-width: 0; margin: 0; padding: 0; list-style: none; border: 1px solid transparent; border-radius: var(--rv-radius-card); font-family: var(--rv-font); color: var(--rv-ink); counter-reset: rv-rows; }
+.rv-rows--raised { padding: 7px; border-color: var(--rv-edge); background: var(--rv-fill); box-shadow: var(--rv-raise-2); }
+.rv-rows--inset { padding: 7px; border-color: var(--rv-edge); background: var(--rv-well); box-shadow: var(--rv-carve); }
+.rv-rows--cards, .rv-rows--cards .rv-rows__group { gap: 12px; }
+.rv-rows__group { display: grid; margin: 0; padding: 0; list-style: none; }
+.rv-rows__section { min-width: 0; }
+.rv-rows__section:not(:first-child) { margin-top: 18px; }
+.rv-rows__heading { display: block; padding: 8px 14px 6px; font-size: var(--rv-text-sm); font-weight: 700; color: var(--rv-ink); }
+.rv-rows__item { position: relative; display: flex; align-items: center; gap: 14px; min-width: 0; min-height: 56px; padding: 10px 14px; border: 1px solid transparent; border-radius: var(--rv-rows-r); transition: background-color var(--rv-speed) var(--rv-ease), box-shadow var(--rv-speed-slow) var(--rv-ease), transform var(--rv-speed-slow) var(--rv-ease); }
+.rv-rows--dense .rv-rows__item { min-height: 42px; padding-block: 5px; }
+.rv-rows--cards .rv-rows__item { padding: 14px 16px; border-color: var(--rv-edge); background: var(--rv-fill); box-shadow: var(--rv-raise-2); }
+.rv-rows--cards.rv-rows--dense .rv-rows__item { padding-block: 8px; }
+.rv-rows__item.is-clickable:hover { background: var(--rv-face-2); box-shadow: var(--rv-raise-1); }
+.rv-rows--cards .rv-rows__item.is-clickable:hover { background: var(--rv-fill); box-shadow: var(--rv-raise-3); transform: translateY(-1px); }
+.rv-rows .rv-rows__item:is(.is-selected, .is-clickable:has(> .rv-rows__body > .rv-rows__main:active)) { border-color: var(--rv-edge); background: var(--rv-well); box-shadow: var(--rv-carve); transform: none; }
+.rv-rows--inset .rv-rows__item.is-selected { background: var(--rv-fill); box-shadow: var(--rv-raise-1); }
+/* O texto continua legível: a descrição costuma dizer por que o item está bloqueado */
+.rv-rows__item.is-disabled > .rv-rows__start { opacity: 0.45; }
+.rv-rows__item.is-disabled > .rv-rows__body > :is(.rv-rows__main, .rv-rows__text) { color: var(--rv-ink-soft); font-weight: 500; }
+
+.rv-rows__body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rv-rows__main, .rv-rows__text { display: block; margin: 0; font: 600 var(--rv-text-md) / 1.35 var(--rv-font); color: inherit; text-align: left; text-decoration: none; }
+.rv-rows__main { width: 100%; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rv-rows__main:is(:disabled, [aria-disabled="true"]) { cursor: not-allowed; }
+.rv-rows__item > .rv-rows__body > .rv-rows__main:focus-visible { outline: none; box-shadow: none; }
+.rv-rows__main::after { content: ""; position: absolute; inset: -1px; border-radius: var(--rv-rows-r); }
+.rv-rows__main:focus-visible::after { outline: 2.5px solid var(--rv-focus); outline-offset: 2px; }
+.is-selected > .rv-rows__body > .rv-rows__main { font-weight: 700; color: var(--rv-primary-ink); }
+.rv-rows__desc { margin: 2px 0 0; font-size: var(--rv-text-sm); line-height: 1.45; color: var(--rv-ink-soft); }
+.rv-rows__meta { flex: 0 1 auto; font-size: var(--rv-text-sm); color: var(--rv-ink-soft); text-align: right; font-variant-numeric: tabular-nums; }
+/* Ficam por cima da área clicável, mas só os controles dentro deles recebem o clique */
+.rv-rows__start, .rv-rows__action { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; flex: none; pointer-events: none; }
+:is(.rv-rows__start, .rv-rows__action) :is(a, button, input, label, select, [tabindex], .rv-pop) { pointer-events: auto; }
+.rv-rows__icon { justify-content: center; width: 40px; height: 40px; border-radius: min(var(--rv-radius-control), 12px); background: var(--rv-well); box-shadow: var(--rv-carve); color: var(--rv-primary-ink); font-size: 20px; }
+.rv-rows__icon svg { width: 1em; height: 1em; }
+.rv-rows--dense .rv-rows__icon { width: 32px; height: 32px; border-radius: min(var(--rv-radius-control), 9px); font-size: 17px; }
+.rv-rows__chev { flex: none; width: 1.15em; height: 1.15em; color: var(--rv-ink-soft); transition: transform 300ms var(--rv-spring); }
+.is-clickable:hover > .rv-rows__chev { transform: translateX(3px); }
+
+/* Linha: um sulco que some ao lado do item em destaque */
+.rv-rows--lines .rv-rows__item + .rv-rows__item::after { content: ""; position: absolute; top: -2px; left: 14px; right: 14px; height: 2px; background: linear-gradient(var(--rv-lo-2) 50%, var(--rv-hi-soft) 50%); transition: opacity var(--rv-speed) var(--rv-ease); pointer-events: none; }
+.rv-rows--lines .rv-rows__item:is(.is-selected, .is-clickable:hover)::after, .rv-rows--lines .rv-rows__item:is(.is-selected, .is-clickable:hover) + .rv-rows__item::after { opacity: 0; }
+
+/* Marcadores, para listas de texto */
+.rv-rows[data-marker] .rv-rows__item { align-items: flex-start; gap: 12px; min-height: 0; padding-block: 7px; }
+.rv-rows--plain[data-marker] .rv-rows__item { padding-inline: 0; }
+.rv-rows[data-marker] .rv-rows__text { font-weight: 400; line-height: 1.5; }
+.rv-rows[data-marker] .rv-rows__item:has(.rv-rows__desc) .rv-rows__text { font-weight: 600; }
+.rv-rows[data-marker] .rv-rows__item::before { content: ""; flex: none; }
+.rv-rows[data-marker="dot"] .rv-rows__item::before { width: 9px; height: 9px; margin: 8px 4px 0; border-radius: 50%; background: var(--rv-primary); box-shadow: 0 0 0 1px var(--rv-control-edge), 0 1px 2px var(--rv-lo-3); }
+.rv-rows[data-marker="check"] .rv-rows__item::before { --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); width: 20px; height: 20px; margin-top: 2px; background: var(--rv-primary-ink); -webkit-mask: var(--check) center / contain no-repeat; mask: var(--check) center / contain no-repeat; }
+.rv-rows[data-marker="number"] .rv-rows__item { counter-increment: rv-rows; }
+.rv-rows[data-marker="number"] .rv-rows__item::before { content: counter(rv-rows); display: grid; place-items: center; min-width: 28px; height: 28px; margin-top: -2px; border-radius: 99px; background: var(--rv-fill); box-shadow: var(--rv-raise-1); color: var(--rv-primary-ink); font-size: var(--rv-text-sm); font-weight: 700; font-variant-numeric: tabular-nums; }
+
 /* Tabela */
 .rv-table { padding: 7px; border: 1px solid var(--rv-edge); border-radius: var(--rv-radius-card); background: var(--rv-fill); box-shadow: var(--rv-raise-2); font-family: var(--rv-font); color: var(--rv-ink); }
 .rv-table__scroll { overflow-x: auto; border-radius: calc(var(--rv-radius-card) - 6px); }
@@ -325,4 +380,7 @@ html:has(.rv-dialog[open]) { overflow: hidden; }
   .rv-choice > input:checked + .rv-check, .rv-choice > input:checked + .rv-switch, .rv-chip.is-on, .rv-acc[open] > summary > .rv-acc__key, .rv-rate__key.is-on, .rv-seg > .rv-thumb, .rv-tabline > .rv-thumb, .rv-steps > li::after, .rv-progress__track > i, .rv-cal td > button[aria-pressed="true"], .rv-dock > .rv-thumb, .rv-pass__steps > i.is-on::after { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .rv-seg > .rv-seg__item:is([aria-selected="true"], :has(input:checked)) { forced-color-adjust: none; color: HighlightText; }
   .rv-item:is(.is-active, :focus) { outline: 2px solid Highlight; outline-offset: -2px; }
+  .rv-rows__item.is-selected { outline: 2px solid Highlight; outline-offset: -2px; }
+  .rv-rows[data-marker]:not([data-marker="number"]) .rv-rows__item::before { forced-color-adjust: none; background: CanvasText; }
+  .rv-rows--lines .rv-rows__item + .rv-rows__item::after { forced-color-adjust: none; background: CanvasText; height: 1px; }
 }

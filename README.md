@@ -101,7 +101,7 @@ Luz, sombra, texto e foco são derivados das duas cores e ajustados até passar 
 | Ações | `Button` `IconButton` `ButtonGroup` `SocialButton` `Menu` |
 | Formulários | `Field` `Input` `InputGroup` `Textarea` `NumberInput` `OTPInput` `Select` `Combobox` `MultiCombobox` `DatePicker` `Calendar` `DateRangePicker` `RangeCalendar` `Checkbox` `RadioGroup` `Switch` `SegmentedControl` `Slider` `Knob` `Rating` |
 | Navegação | `Nav` `Link` `Tabs` `Breadcrumbs` `Pagination` `Stepper` `Dock` |
-| Conteúdo | `Card` `MediaCard` `StatCard` `Table` `Badge` `Chip` `Avatar` `Accordion` `EmptyState` |
+| Conteúdo | `Card` `MediaCard` `StatCard` `List` `Table` `Badge` `Chip` `Avatar` `Accordion` `EmptyState` |
 | Avisos | `Alert` `useToast` `Dialog` `Drawer` `Tooltip` `Progress` `ProgressRing` `Spinner` `Skeleton` |
 | Layout | `PageLayout` `Grid` `GridItem` `Flex` `FlexItem` `Container` `Show` `Stack` `Divider` |
 | Base | `Surface` `Heading` `Text` |

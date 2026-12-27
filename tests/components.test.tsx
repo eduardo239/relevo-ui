@@ -543,3 +543,38 @@ describe("navegação e grupos", () => {
     expect(screen.getByRole("button", { name: "Entrar com GitHub" })).toBeTruthy();
   });
 });
+
+describe("List", () => {
+  it("anuncia a lista e os grupos, e usa <ol> quando numerada", () => {
+    render(<R.List aria-label="Ajustes"><R.ListSection title="Conta"><R.ListItem>Senha</R.ListItem><R.ListItem>Idioma</R.ListItem></R.ListSection></R.List>);
+    expect(screen.getByRole("list", { name: "Conta" }).querySelectorAll("li")).toHaveLength(2);
+    render(<R.List marker="number" aria-label="Passos"><R.ListItem title="Um" /></R.List>);
+    expect(screen.getByRole("list", { name: "Passos" }).tagName).toBe("OL");
+  });
+
+  it("o título é o link, com a descrição como complemento e o controle à parte", async () => {
+    const open = vi.fn((e: { preventDefault(): void }) => e.preventDefault());
+    const toggle = vi.fn();
+    const { user } = render(<R.List><R.ListItem href="/a" onClick={open} selected title="Contrato" description="Editado hoje" action={<R.Button onClick={toggle}>Baixar</R.Button>} /></R.List>);
+    const link = screen.getByRole("link", { name: "Contrato" });
+    expect(link.getAttribute("aria-current")).toBe("true");
+    expect(document.getElementById(link.getAttribute("aria-describedby")!)!.textContent).toBe("Editado hoje");
+    expect(link.contains(screen.getByRole("button", { name: "Baixar" }))).toBe(false);
+    await user.click(screen.getByRole("button", { name: "Baixar" }));
+    expect(toggle).toHaveBeenCalledOnce();
+    expect(open).not.toHaveBeenCalled();
+    await user.click(link);
+    expect(open).toHaveBeenCalledOnce();
+  });
+
+  it("com onClick vira botão, e desabilitado não responde nem leva a lugar nenhum", async () => {
+    const click = vi.fn();
+    const { user } = render(<R.List><R.ListItem title="Abrir" onClick={click} /><R.ListItem title="Fechado" disabled onClick={click} /><R.ListItem title="Arquivo" disabled href="/x" onClick={click} /></R.List>);
+    await user.click(screen.getByRole("button", { name: "Abrir" }));
+    await user.click(screen.getByRole("button", { name: "Fechado" }));
+    const off = screen.getByRole("link", { name: "Arquivo" });
+    await user.click(off);
+    expect(click).toHaveBeenCalledOnce();
+    expect(off.hasAttribute("href")).toBe(false);
+  });
+});
