@@ -70,6 +70,18 @@ it("combina busca sem acentos, texto e seleção, aplicando filtros antes da pag
   expect(screen.getByText("Sem pedidos")).toBeTruthy();
 });
 
+it("preserva o filtro visível quando a opção sai dos dados e permite limpar", async () => {
+  const user = userEvent.setup();
+  const { rerender } = render(<DataTable {...props} />);
+  await user.click(screen.getByRole("combobox", { name: /Cidade/ }));
+  await user.click(screen.getByRole("option", { name: "São Paulo" }));
+  rerender(<DataTable {...props} rows={rows.filter((r) => r.city !== "São Paulo")} />);
+  expect(screen.getByRole("combobox", { name: /Cidade.*São Paulo/ })).toBeTruthy();
+  expect(screen.getByRole("cell").textContent).toBe("Nada encontrado");
+  await user.click(button("Limpar filtros"));
+  expect(ids()).toEqual(["2", "4"]);
+});
+
 it("respeita página e ordenação controladas e ajusta a exibição quando as linhas diminuem", async () => {
   const user = userEvent.setup();
   const onPageChange = vi.fn();

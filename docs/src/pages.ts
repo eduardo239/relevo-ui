@@ -61,7 +61,10 @@ export const pages: ComponentPage[] = [
     note: {
       title: "Controlar a página e a ordem",
       text: "A página começa em 1. Ao buscar, filtrar ou ordenar, a tabela pede a primeira página. Use `value` para manter números e datas na ordem correta e `render` para escolher a apresentação.",
-      code: `const [page, setPage] = useState(1);
+      code: `import { useState } from "react";
+import { DataTable, type DataTableSort } from "relevo-ui";
+
+const [page, setPage] = useState(1);
 const [sort, setSort] = useState<DataTableSort | null>(null);
 
 <DataTable
