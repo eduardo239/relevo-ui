@@ -101,7 +101,7 @@ Luz, sombra, texto e foco são derivados das duas cores e ajustados até passar 
 | Ações | `Button` `IconButton` `ButtonGroup` `SocialButton` `Menu` |
 | Formulários | `Field` `Input` `InputGroup` `Textarea` `NumberInput` `OTPInput` `Select` `Combobox` `MultiCombobox` `DatePicker` `Calendar` `DateRangePicker` `RangeCalendar` `Checkbox` `RadioGroup` `Switch` `SegmentedControl` `Slider` `Knob` `Rating` |
 | Navegação | `Nav` `Link` `Tabs` `Breadcrumbs` `Pagination` `Stepper` `Dock` |
-| Conteúdo | `Card` `MediaCard` `StatCard` `List` `Table` `Badge` `Chip` `Avatar` `Accordion` `EmptyState` |
+| Conteúdo | `Card` `MediaCard` `StatCard` `List` `Table` `DataTable` `Badge` `Chip` `Avatar` `Accordion` `EmptyState` |
 | Avisos | `Alert` `useToast` `Dialog` `Drawer` `Tooltip` `Progress` `ProgressRing` `Spinner` `Skeleton` |
 | Layout | `PageLayout` `Grid` `GridItem` `Flex` `FlexItem` `Container` `Show` `Stack` `Divider` |
 | Base | `Surface` `Heading` `Text` |
@@ -111,6 +111,28 @@ Campos nativos (`Input`, `Textarea`, `Checkbox`, `Switch`) usam `onChange` com o
 No `Select`, digite o começo do nome com ou sem acentos. Para buscas no servidor, use `Combobox` com `filter={false}`, `onSearch` e `loading`. Enquanto a busca estiver em andamento, o teclado não seleciona resultados antigos.
 
 A documentação interativa, com exemplos e todas as propriedades, está em [eduardo239.github.io/relevo-ui](https://eduardo239.github.io/relevo-ui/). O código dela fica em `docs/`: rode `npm run docs:dev` para editar. Cada push na `main` atualiza a página.
+
+### Tabela com busca, filtros e paginação
+
+Passe todas as linhas ao `DataTable`. Ele filtra e ordena no navegador antes de exibir a página atual. A busca ignora acentos. Clique no cabeçalho para alternar entre ordem crescente, decrescente e original.
+
+```tsx
+import { DataTable } from "relevo-ui";
+
+<DataTable
+  caption="Produtos"
+  rows={produtos}
+  rowKey={(p) => p.id}
+  pageSize={10}
+  columns={[
+    { id: "nome", header: "Nome", value: (p) => p.nome },
+    { id: "categoria", header: "Categoria", value: (p) => p.categoria, filter: "select" },
+    { id: "estoque", header: "Estoque", value: (p) => p.estoque, align: "end" },
+  ]}
+/>;
+```
+
+Use `filter: "text"` para buscar um trecho em uma coluna. Para formatar uma célula sem mudar o valor usado na ordenação, passe `render` na coluna. Veja os exemplos de [faturas](docs/src/demos/data-table.1-faturas.tsx) e [equipe](docs/src/demos/data-table.2-filtros.tsx).
 
 ### Dados externos
 

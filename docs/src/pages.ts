@@ -50,6 +50,33 @@ export const pages: ComponentPage[] = [
   { id: "stat-card", title: "StatCard", group: "Conteúdo", api: ["StatCard"], extra: ["StatPoint"], use: "Para o número principal de um painel, em grupos de 2 a 4. Use `invert` quando subir for ruim.", a11y: ["A variação tem seta e texto, além da cor.", "Os pontos do minigráfico são lidos em texto por leitores de tela."] },
   { id: "list", title: "List", group: "Conteúdo", api: ["List", "ListItem", "ListSection"], use: "Para itens do mesmo tipo, lidos de cima para baixo: arquivos, pessoas, ajustes, passos. Se a pessoa precisa comparar colunas, use `Table`; para navegar entre páginas do app, `Nav`.", a11y: ["É uma `<ul>` (ou `<ol>` com `marker=\"number\"`), então o leitor de tela diz quantos itens há.", "Com `href` ou `onClick`, só o título é o link ou botão, e a descrição é lida como complemento. A área clicável cobre a linha.", "Os controles em `action` ficam fora do link: cada um recebe foco e precisa do próprio nome.", "O item com `selected` leva `aria-current`."] },
   { id: "table", title: "Table", group: "Conteúdo", api: ["Table"], use: "Para comparar linhas e colunas. Você escreve o HTML da tabela; o componente cuida do material.", a11y: ["A área de rolagem recebe foco, para rolar com o teclado."] },
+  {
+    id: "data-table", title: "DataTable", group: "Conteúdo", api: ["DataTable"], extra: ["DataTableColumn", "DataTableSort"],
+    use: "Para explorar dados que já estão no navegador. Use `Table` quando quiser escrever as linhas à mão. A busca ignora acentos e combina todos os filtros antes de ordenar e paginar.",
+    a11y: [
+      "Use Tab para chegar aos cabeçalhos. Enter ou Espaço alternam entre ordem crescente, decrescente e original.",
+      "A coluna ordenada indica a direção com `aria-sort`. O intervalo de linhas visíveis é anunciado ao mudar a página ou os filtros.",
+      "Em telas estreitas, a área da tabela recebe foco para rolar na horizontal.",
+    ],
+    note: {
+      title: "Controlar a página e a ordem",
+      text: "A página começa em 1. Ao buscar, filtrar ou ordenar, a tabela pede a primeira página. Use `value` para manter números e datas na ordem correta e `render` para escolher a apresentação.",
+      code: `const [page, setPage] = useState(1);
+const [sort, setSort] = useState<DataTableSort | null>(null);
+
+<DataTable
+  caption="Faturas recentes"
+  rows={invoices}
+  columns={columns}
+  rowKey={(r) => r.id}
+  pageSize={4}
+  page={page}
+  onPageChange={setPage}
+  sort={sort}
+  onSortChange={setSort}
+/>`,
+    },
+  },
   { id: "badge", title: "Badge", group: "Conteúdo", api: ["Badge"], use: "Para estados e contagens que não são clicáveis.", a11y: ["Escreva o estado no texto. O ponto e a cor só reforçam."] },
   { id: "chip", title: "Chip", group: "Conteúdo", api: ["Chip"], use: "Para filtros de liga e desliga e etiquetas que podem ser removidas.", a11y: ["O botão de remover é lido com o nome da etiqueta: “Remover design”."] },
   { id: "avatar", title: "Avatar", group: "Conteúdo", api: ["Avatar", "AvatarGroup"], use: "Para pessoas. Se a foto falhar, as iniciais entram no lugar.", a11y: ["O nome é o texto alternativo. O ponto de presença é visual: escreva o estado ao lado se ele for importante."] },

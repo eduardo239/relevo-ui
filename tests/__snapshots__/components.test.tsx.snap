@@ -19,6 +19,7 @@ exports[`a API pública não muda sem querer 1`] = `
   "Chip",
   "Combobox",
   "Container",
+  "DataTable",
   "DatePicker",
   "DateRangePicker",
   "Dialog",

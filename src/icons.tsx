@@ -27,3 +27,5 @@ export const EyeOffIcon = /* @__PURE__ */ make("M4 4l16 16M9.9 5.8A9 9 0 0112 5.
 export const TrendUpIcon = /* @__PURE__ */ make("M12 19V5.5M6 11.5l6-6 6 6", "TrendUpIcon");
 export const TrendDownIcon = /* @__PURE__ */ make("M12 5v13.5M6 12.5l6 6 6-6", "TrendDownIcon");
 export const ExternalIcon = /* @__PURE__ */ make("M14 5h5v5M19 5l-8.5 8.5M10 6H7a2 2 0 00-2 2v9a2 2 0 002 2h9a2 2 0 002-2v-3", "ExternalIcon");
+export const SearchIcon = /* @__PURE__ */ make("M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0ZM15 15l5 5", "SearchIcon");
+export const SortIcon = /* @__PURE__ */ make("M7.5 9 12 4.5 16.5 9M7.5 15l4.5 4.5 4.5-4.5", "SortIcon");

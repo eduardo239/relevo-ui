@@ -46,11 +46,17 @@ export interface RelevoLabels {
   nextMonth: string;
   page: string;
   pagination: string;
+  search?: string;
+  allValues?: string;
+  clearFilters?: string;
+  sortAscending?: string;
+  sortDescending?: string;
+  clearSort?: string;
   breadcrumbs: string;
   notifications: string;
 }
 
-export const labelsPt: RelevoLabels = {
+export const labelsPt: Required<RelevoLabels> = {
   close: "Fechar",
   remove: "Remover",
   loading: "Carregando",
@@ -89,11 +95,17 @@ export const labelsPt: RelevoLabels = {
   nextMonth: "Próximo mês",
   page: "Página",
   pagination: "Paginação",
+  search: "Buscar",
+  allValues: "Todos",
+  clearFilters: "Limpar filtros",
+  sortAscending: "Ordenar em ordem crescente",
+  sortDescending: "Ordenar em ordem decrescente",
+  clearSort: "Restaurar ordem original",
   breadcrumbs: "Você está em",
   notifications: "Notificações",
 };
 
-export const labelsEn: RelevoLabels = {
+export const labelsEn: Required<RelevoLabels> = {
   close: "Close",
   remove: "Remove",
   loading: "Loading",
@@ -132,6 +144,12 @@ export const labelsEn: RelevoLabels = {
   nextMonth: "Next month",
   page: "Page",
   pagination: "Pagination",
+  search: "Search",
+  allValues: "All",
+  clearFilters: "Clear filters",
+  sortAscending: "Sort ascending",
+  sortDescending: "Sort descending",
+  clearSort: "Restore original order",
   breadcrumbs: "Breadcrumbs",
   notifications: "Notifications",
 };
@@ -139,7 +157,7 @@ export const labelsEn: RelevoLabels = {
 interface Ctx {
   theme: ThemeName | "auto" | RelevoTheme;
   locale: string;
-  labels: RelevoLabels;
+  labels: Required<RelevoLabels>;
   gradient: boolean;
 }
 
