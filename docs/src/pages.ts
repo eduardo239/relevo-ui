@@ -22,6 +22,25 @@ export const pages: ComponentPage[] = [
 
   { id: "input", title: "Input", group: "Formulários", api: ["Input", "Field"], extra: ["PasswordRule"], use: "Sempre com um `Field` em volta, ou com `aria-label` quando o contexto já explica o campo.", a11y: ["`Field` liga rótulo, ajuda e erro ao controle com `aria-describedby`.", "O erro muda a cor, mostra um ícone e marca `aria-invalid`: nunca depende só da cor.", "A força da senha é uma estimativa feita no navegador, sem enviar nada. Ela é anunciada em palavras, e cada regra diz se foi cumprida."] },
   { id: "textarea", title: "Textarea", group: "Formulários", api: ["Textarea"], use: "Para respostas com mais de uma linha.", a11y: ["Funciona dentro de `Field` como o `Input`."] },
+  {
+    id: "upload", title: "Upload", group: "Formulários", api: ["Upload"], extra: ["UploadRejection"],
+    use: "Para anexar fotos ou documentos. Os arquivos ficam no navegador até a aplicação enviar o formulário. Com `multiple`, novas escolhas se somam às anteriores.",
+    a11y: [
+      "Tab leva ao campo nativo. Enter ou Espaço abre o seletor de arquivos.",
+      "Cada miniatura tem o nome do arquivo. Esc fecha a imagem ampliada. Remover um item devolve o foco ao campo.",
+      "Os arquivos recusados são anunciados com o motivo. Os aceitos continuam na lista.",
+    ],
+    note: {
+      title: "Enviar pelo formulário",
+      text: "Use `name` para incluir os arquivos no formulário. Em JavaScript, `new FormData(form).getAll(\"fotos\")` devolve os anexos. Confira o conteúdo e os limites também no servidor.",
+      code: `<form action="/fotos" method="post" encType="multipart/form-data">
+  <Field label="Fotos" required>
+    <Upload name="fotos" multiple accept="image/png,image/jpeg" maxFiles={4} />
+  </Field>
+  <Button type="submit">Enviar fotos</Button>
+</form>`,
+    },
+  },
   { id: "input-group", title: "InputGroup", group: "Formulários", api: ["InputGroup", "InputAddon"], use: "Quando o campo só faz sentido com o vizinho: moeda e valor, endereço e domínio, busca e botão.", a11y: ["O rótulo do `Field` vale para o campo principal. Dê um `aria-label` aos outros controles do grupo."] },
   { id: "number-input", title: "NumberInput", group: "Formulários", api: ["NumberInput"], use: "Para quantidades pequenas, ajustadas aos poucos. Para CPF ou telefone, use `Input`.", a11y: ["Setas para cima e para baixo mudam o valor.", "Aceita vírgula como separador decimal ao digitar."] },
   { id: "otp-input", title: "OTPInput", group: "Formulários", api: ["OTPInput"], use: "Para PIN de 4 a 8 casas e códigos de verificação. Para senhas comuns, use `Input` com `type=\"password\"`.", a11y: ["É um campo só: o leitor de tela lê um campo de texto, não várias caixas soltas.", "Com `autoComplete=\"one-time-code\"`, que já vem ligado sem `mask`, o celular sugere o código recebido por mensagem.", "Setas andam pelas casas e digitar substitui a atual. Colar aceita espaços e traços."] },

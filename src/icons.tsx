@@ -29,3 +29,5 @@ export const TrendDownIcon = /* @__PURE__ */ make("M12 5v13.5M6 12.5l6 6 6-6", "
 export const ExternalIcon = /* @__PURE__ */ make("M14 5h5v5M19 5l-8.5 8.5M10 6H7a2 2 0 00-2 2v9a2 2 0 002 2h9a2 2 0 002-2v-3", "ExternalIcon");
 export const SearchIcon = /* @__PURE__ */ make("M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0ZM15 15l5 5", "SearchIcon");
 export const SortIcon = /* @__PURE__ */ make("M7.5 9 12 4.5 16.5 9M7.5 15l4.5 4.5 4.5-4.5", "SortIcon");
+export const UploadIcon = /* @__PURE__ */ make("M12 15V3.5M7.5 8l4.5-4.5L16.5 8M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4", "UploadIcon");
+export const FileIcon = /* @__PURE__ */ make("M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9l-6-6ZM13 3v6h6M9 13h6M9 17h4", "FileIcon");

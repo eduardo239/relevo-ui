@@ -6,6 +6,7 @@ export * from "./components/Button.js";
 export { buttonClass } from "./components/buttonClass.js";
 export { Field, useField, type FieldProps } from "./components/Field.js";
 export * from "./components/Input.js";
+export * from "./components/Upload.js";
 export * from "./components/OTPInput.js";
 export * from "./components/Choice.js";
 export * from "./components/Range.js";

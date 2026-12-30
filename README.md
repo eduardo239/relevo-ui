@@ -99,7 +99,7 @@ Luz, sombra, texto e foco são derivados das duas cores e ajustados até passar 
 | Grupo | Peças |
 | --- | --- |
 | Ações | `Button` `IconButton` `ButtonGroup` `SocialButton` `Menu` |
-| Formulários | `Field` `Input` `InputGroup` `Textarea` `NumberInput` `OTPInput` `Select` `Combobox` `MultiCombobox` `DatePicker` `Calendar` `DateRangePicker` `RangeCalendar` `Checkbox` `RadioGroup` `Switch` `SegmentedControl` `Slider` `Knob` `Rating` |
+| Formulários | `Field` `Input` `InputGroup` `Textarea` `Upload` `NumberInput` `OTPInput` `Select` `Combobox` `MultiCombobox` `DatePicker` `Calendar` `DateRangePicker` `RangeCalendar` `Checkbox` `RadioGroup` `Switch` `SegmentedControl` `Slider` `Knob` `Rating` |
 | Navegação | `Nav` `Link` `Tabs` `Breadcrumbs` `Pagination` `Stepper` `Dock` |
 | Conteúdo | `Card` `MediaCard` `StatCard` `List` `Table` `DataTable` `Badge` `Chip` `Avatar` `Accordion` `EmptyState` |
 | Avisos | `Alert` `useToast` `Dialog` `Drawer` `Tooltip` `Progress` `ProgressRing` `Spinner` `Skeleton` |
@@ -111,6 +111,20 @@ Campos nativos (`Input`, `Textarea`, `Checkbox`, `Switch`) usam `onChange` com o
 No `Select`, digite o começo do nome com ou sem acentos. Para buscas no servidor, use `Combobox` com `filter={false}`, `onSearch` e `loading`. Enquanto a busca estiver em andamento, o teclado não seleciona resultados antigos.
 
 A documentação interativa, com exemplos e todas as propriedades, está em [eduardo239.github.io/relevo-ui](https://eduardo239.github.io/relevo-ui/). O código dela fica em `docs/`: rode `npm run docs:dev` para editar. Cada push na `main` atualiza a página.
+
+### Anexar arquivos
+
+Arraste os arquivos ou abra o seletor com um clique ou pelo teclado. Clique na miniatura de uma imagem para ampliá-la. Os arquivos ficam no navegador até o envio do formulário pela aplicação.
+
+```tsx
+import { Field, Upload } from "relevo-ui";
+
+<Field label="Fotos do imóvel">
+  <Upload name="fotos" multiple accept="image/png,image/jpeg" maxFiles={4} maxSize={5 * 1024 * 1024} />
+</Field>;
+```
+
+`onValueChange` recebe a lista completa de arquivos. `onReject` informa o motivo de cada recusa. Para enviar, use um formulário com `encType="multipart/form-data"` ou leia os arquivos com `new FormData(form).getAll("fotos")`. Valide o conteúdo e os limites também no servidor.
 
 ### Tabela com busca, filtros e paginação
 

@@ -9,13 +9,17 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const at = (...p) => join(root, ...p);
 const pkg = JSON.parse(await readFile(at("package.json"), "utf8"));
 
-export async function buildCss() {
+export async function buildCss(watchFile = () => {}) {
   await mkdir(at("node_modules/.tmp"), { recursive: true });
   const tmp = at("node_modules/.tmp/themes.mjs");
   await build({ entryPoints: [at("src/themes.ts")], bundle: true, format: "esm", outfile: tmp, logLevel: "error" });
   const { themesToCss } = await import(pathToFileURL(tmp).href + `?t=${Date.now()}`);
   const parts = [themesToCss()];
-  for (const f of (await readdir(at("src/styles"))).sort()) parts.push(await readFile(at("src/styles", f), "utf8"));
+  for (const f of (await readdir(at("src/styles"))).sort()) {
+    const path = at("src/styles", f);
+    watchFile(path);
+    parts.push(await readFile(path, "utf8"));
+  }
   return parts.join("\n");
 }
 

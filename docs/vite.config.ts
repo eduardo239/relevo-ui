@@ -13,7 +13,11 @@ export default defineConfig({
     {
       name: "relevo-css",
       resolveId: (id) => (id === "virtual:relevo.css" ? "\0relevo.css" : null),
-      load: (id) => (id === "\0relevo.css" ? buildCss() : null),
+      load(id) {
+        if (id !== "\0relevo.css") return null;
+        // O Vite não detecta as folhas lidas diretamente pelo script de build.
+        return buildCss((file: string) => this.addWatchFile(file));
+      },
     },
   ],
 });

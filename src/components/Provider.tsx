@@ -52,6 +52,13 @@ export interface RelevoLabels {
   sortAscending?: string;
   sortDescending?: string;
   clearSort?: string;
+  dropFiles?: string;
+  chooseFile?: string;
+  chooseFiles?: string;
+  previewFile?: string;
+  maxFiles?: string;
+  maxFileSize?: string;
+  fileTypeError?: string;
   breadcrumbs: string;
   notifications: string;
 }
@@ -101,6 +108,13 @@ export const labelsPt: Required<RelevoLabels> = {
   sortAscending: "Ordenar em ordem crescente",
   sortDescending: "Ordenar em ordem decrescente",
   clearSort: "Restaurar ordem original",
+  dropFiles: "Arraste e solte aqui",
+  chooseFile: "Escolher arquivo",
+  chooseFiles: "Escolher arquivos",
+  previewFile: "Visualizar",
+  maxFiles: "Limite de arquivos:",
+  maxFileSize: "Tamanho máximo:",
+  fileTypeError: "Tipo de arquivo não permitido",
   breadcrumbs: "Você está em",
   notifications: "Notificações",
 };
@@ -150,6 +164,13 @@ export const labelsEn: Required<RelevoLabels> = {
   sortAscending: "Sort ascending",
   sortDescending: "Sort descending",
   clearSort: "Restore original order",
+  dropFiles: "Drag and drop here",
+  chooseFile: "Choose file",
+  chooseFiles: "Choose files",
+  previewFile: "Preview",
+  maxFiles: "File limit:",
+  maxFileSize: "Maximum size:",
+  fileTypeError: "File type not allowed",
   breadcrumbs: "Breadcrumbs",
   notifications: "Notifications",
 };

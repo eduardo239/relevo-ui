@@ -82,6 +82,7 @@ exports[`a API pública não muda sem querer 1`] = `
   "Text",
   "Textarea",
   "Tooltip",
+  "Upload",
   "breakpoints",
   "buttonClass",
   "contrast",

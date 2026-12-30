@@ -1,5 +1,15 @@
 # Mudanças
 
+## 0.13.0
+
+- Novo `DataTable` com busca sem acentos, filtros por texto ou seleção, ordenação e paginação no navegador. As células podem exibir valores formatados mantendo a ordem numérica ou cronológica.
+- Novo `Upload` com seleção por clique, teclado ou arrastar e soltar. Permite ampliar miniaturas, remover arquivos e limitar tipo, tamanho e quantidade. Os anexos entram no `FormData` do formulário.
+- O `Select` encontra “São Paulo” ao digitar `sao`. O `Combobox` mantém o rótulo da opção escolhida após uma busca remota e impede selecionar resultados antigos durante o carregamento.
+- A `Pagination` gera apenas os botões visíveis e ajusta a página atual quando o total diminui.
+- Campos desabilitados deixam de enviar valores ocultos e fecham listas e calendários abertos. `NumberInput` e `OTPInput` respeitam `readOnly` também nos botões e atalhos de teclado.
+- `Link`, `NavLink`, `ListItem`, `MediaCard` e `Breadcrumbs` descartam endereços `javascript:` antes de chamar o roteador. O `Link` externo preserva `noopener noreferrer` mesmo com `rel` personalizado.
+- A biblioteca e a documentação compilam em pastas com espaços e acentos. Durante o desenvolvimento, a documentação recarrega os estilos dos componentes quando o CSS muda.
+
 ## 0.12.0
 
 - Componente novo: `List`, com `ListItem` e `ListSection`. Quatro aparências, linhas clicáveis, controles independentes, item selecionado e marcadores para texto.
