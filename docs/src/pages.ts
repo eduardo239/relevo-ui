@@ -64,20 +64,24 @@ export const pages: ComponentPage[] = [
       code: `import { useState } from "react";
 import { DataTable, type DataTableSort } from "relevo-ui";
 
-const [page, setPage] = useState(1);
-const [sort, setSort] = useState<DataTableSort | null>(null);
-
-<DataTable
-  caption="Faturas recentes"
-  rows={invoices}
-  columns={columns}
-  rowKey={(r) => r.id}
-  pageSize={4}
-  page={page}
-  onPageChange={setPage}
-  sort={sort}
-  onSortChange={setSort}
-/>`,
+// Use invoices e columns do primeiro exemplo.
+function Faturas() {
+  const [page, setPage] = useState(1);
+  const [sort, setSort] = useState<DataTableSort | null>(null);
+  return (
+    <DataTable
+      caption="Faturas recentes"
+      rows={invoices}
+      columns={columns}
+      rowKey={(r) => r.id}
+      pageSize={4}
+      page={page}
+      onPageChange={setPage}
+      sort={sort}
+      onSortChange={setSort}
+    />
+  );
+}`,
     },
   },
   { id: "badge", title: "Badge", group: "Conteúdo", api: ["Badge"], use: "Para estados e contagens que não são clicáveis.", a11y: ["Escreva o estado no texto. O ponto e a cor só reforçam."] },
