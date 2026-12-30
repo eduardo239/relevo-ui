@@ -1,13 +1,5 @@
 # Mudanças
 
-## Em desenvolvimento
-
-- O `Select` encontra “São Paulo” ao digitar `sao`. O `Combobox` conserva o rótulo da escolha após a busca remota e ignora resultados antigos durante o carregamento.
-- Campos desabilitados deixam de enviar valores ocultos. `NumberInput` e `OTPInput` respeitam `readOnly` também nos atalhos e botões.
-- `Link`, `NavLink`, `ListItem`, `MediaCard` e `Breadcrumbs` descartam endereços `javascript:` antes de chamar o roteador. O `Link` externo mantém `noopener noreferrer` quando recebe um `rel` personalizado.
-- `Pagination` gera apenas as páginas visíveis e ajusta a página atual quando o total diminui.
-- A biblioteca e a documentação compilam em diretórios com espaços e acentos.
-
 ## 0.12.0
 
 - Componente novo: `List`, com `ListItem` e `ListSection`. Quatro aparências, linhas clicáveis, controles independentes, item selecionado e marcadores para texto.
