@@ -128,6 +128,7 @@ export const NumberInput = /* @__PURE__ */ forwardRef<HTMLInputElement, NumberIn
   const [v, set] = useControlled(value, defaultValue, onValueChange);
   const [draft, setDraft] = useState<string | null>(null);
   const inner = useRef<HTMLInputElement>(null);
+  const locked = f.disabled || rest.readOnly;
   const decimals = (String(step).split(".")[1] ?? "").length;
   const commit = (n: number) => set(clamp(Number(n.toFixed(decimals)), min, max));
   const bump = (dir: 1 | -1) => {
@@ -136,7 +137,7 @@ export const NumberInput = /* @__PURE__ */ forwardRef<HTMLInputElement, NumberIn
   };
   return (
     <span className={cx("rv-number", f.invalid && "is-invalid", f.disabled && "is-disabled", className)} style={style}>
-      <button type="button" tabIndex={-1} aria-label={labels.decrease} disabled={f.disabled || v <= min} onClick={() => bump(-1)}>
+      <button type="button" tabIndex={-1} aria-label={labels.decrease} disabled={locked || v <= min} onClick={() => bump(-1)}>
         <MinusIcon />
       </button>
       <input
@@ -157,20 +158,20 @@ export const NumberInput = /* @__PURE__ */ forwardRef<HTMLInputElement, NumberIn
         onBlur={(e) => {
           if (draft !== null) {
             const n = Number(draft.replace(",", "."));
-            if (draft.trim() && Number.isFinite(n)) commit(n);
+            if (!locked && draft.trim() && Number.isFinite(n)) commit(n);
             setDraft(null);
           }
           rest.onBlur?.(e);
         }}
         onKeyDown={(e) => {
-          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+          if (!locked && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
             e.preventDefault();
             bump(e.key === "ArrowUp" ? 1 : -1);
           } else if (e.key === "Enter") inner.current?.blur();
           rest.onKeyDown?.(e);
         }}
       />
-      <button type="button" tabIndex={-1} aria-label={labels.increase} disabled={f.disabled || v >= max} onClick={() => bump(1)}>
+      <button type="button" tabIndex={-1} aria-label={labels.increase} disabled={locked || v >= max} onClick={() => bump(1)}>
         <PlusIcon />
       </button>
     </span>

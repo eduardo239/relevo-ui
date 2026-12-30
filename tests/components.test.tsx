@@ -58,6 +58,54 @@ describe("formulários", () => {
     expect(container.querySelector("form")).toBeTruthy();
   });
 
+  it("campos desabilitados não enviam valores, inclusive quando herdam o disabled de Field", () => {
+    const options = [{ value: "a", label: "A" }];
+    const date = new Date(2027, 0, 5);
+    const { container } = render(
+      <form>
+        <Field label="Plano" disabled><Select name="plano" defaultValue="a" options={options} /></Field>
+        <R.Combobox disabled name="cidade" defaultValue="a" options={options} />
+        <R.MultiCombobox disabled name="tags" defaultValue={["a"]} options={options} />
+        <DatePicker disabled name="dia" defaultValue={date} />
+        <DateRangePicker disabled startName="inicio" endName="fim" defaultValue={{ start: date, end: date }} />
+        <Field label="Volume" disabled><Knob name="volume" aria-label="Volume" defaultValue={7} /></Field>
+        <Input readOnly name="nome" defaultValue="Ana" />
+      </form>,
+    );
+    expect([...new FormData(container.querySelector("form")!)]).toEqual([["nome", "Ana"]]);
+  });
+
+  it("desabilitar um campo fecha sua lista mesmo ao reabilitá-lo", async () => {
+    const user = userEvent.setup();
+    const field = (disabled: boolean) => (
+      <Field label="Plano" disabled={disabled}>
+        <Select options={[{ value: "a", label: "A" }]} />
+      </Field>
+    );
+    const { rerender } = rtl(field(false));
+    await user.click(screen.getByRole("combobox"));
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    rerender(field(true));
+    expect(screen.queryByRole("listbox")).toBeNull();
+    rerender(field(false));
+    expect(screen.getByRole("combobox").getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("readOnly impede mudanças por botões, setas e exclusão de uma casa selecionada", async () => {
+    const change = vi.fn();
+    const { user } = render(<>
+      <NumberInput aria-label="Quantidade" readOnly defaultValue={2} onValueChange={change} />
+      <R.OTPInput aria-label="Código" readOnly defaultValue="1234" onValueChange={change} />
+    </>);
+    await user.click(screen.getByRole("button", { name: "Aumentar" }));
+    await user.click(screen.getByRole("spinbutton"));
+    await user.keyboard("{ArrowUp}");
+    await user.click(screen.getByLabelText("Código"));
+    await user.keyboard("{Home}{Delete}{Backspace}");
+    expect(change).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Código")).toHaveProperty("value", "1234");
+  });
+
   it("NumberInput respeita limites, passo e vírgula", async () => {
     const change = vi.fn();
     const { user } = render(<NumberInput aria-label="Temp" min={16} max={30} step={0.5} defaultValue={29.5} onValueChange={change} />);
@@ -86,6 +134,18 @@ describe("formulários", () => {
     expect(change).toHaveBeenLastCalledWith("a");
     await user.keyboard("{Enter}{Escape}");
     expect(c.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("Select busca sem acentos pelo teclado e ignora opções desabilitadas", async () => {
+    const change = vi.fn();
+    const { user } = render(<Select aria-label="Cidade" onValueChange={change} options={[
+      { value: "ssa", label: "Salvador" },
+      { value: "sl", label: "São Luís", disabled: true },
+      { value: "sp", label: "São Paulo" },
+    ]} />);
+    screen.getByRole("combobox").focus();
+    await user.keyboard("sao");
+    expect(change).toHaveBeenLastCalledWith("sp");
   });
 
   it("Knob e Checkbox parcial", () => {
@@ -200,6 +260,15 @@ describe("navegação e camadas", () => {
     expect(container.textContent).toBe("12345…12");
     rerender(<Pagination count={3} page={2} />);
     expect(container.textContent).toBe("123");
+  });
+
+  it("Pagination limita a página ao total quando os resultados mudam", () => {
+    const { container, rerender } = rtl(<Pagination count={1_000_000_000} page={80} siblings={0} />);
+    expect(container.textContent).toBe("1…80…1000000000");
+    rerender(<Pagination count={2} page={80} />);
+    expect(container.querySelector('[aria-current="page"]')?.textContent).toBe("2");
+    rerender(<Pagination count={0} />);
+    expect(container.querySelectorAll("button:enabled")).toHaveLength(0);
   });
 
   it("Dialog fecha e Chip remove", async () => {
@@ -484,11 +553,28 @@ describe("Combobox", () => {
 
   it("busca do servidor não filtra no navegador e mostra carregamento", async () => {
     const search = vi.fn();
-    const { user } = render(<R.Combobox aria-label="X" filter={false} loading options={options} onSearch={search} />);
+    const change = vi.fn();
+    const { user } = render(<R.Combobox aria-label="X" filter={false} loading options={options} onSearch={search} onValueChange={change} />);
     await user.type(box(), "zz");
     expect(search).toHaveBeenLastCalledWith("zz");
     expect(screen.queryAllByRole("option")).toHaveLength(0);
     expect(screen.getByText("Carregando")).toBeTruthy();
+    expect(box().hasAttribute("aria-activedescendant")).toBe(false);
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(change).not.toHaveBeenCalled();
+    expect(box().value).toBe("zz");
+  });
+
+  it("mantém o rótulo escolhido quando o servidor limpa os resultados", async () => {
+    function Search() {
+      const [results, setResults] = useState<typeof options>([]);
+      return <R.Combobox aria-label="Cidade" filter={false} options={results} onSearch={(q) => setResults(q ? options.slice(0, 1) : [])} />;
+    }
+    const { user } = render(<Search />);
+    await user.type(box(), "a{Enter}");
+    expect(box().value).toBe(options[0]!.label);
+    await user.click(screen.getByRole("button", { name: "Limpar" }));
+    expect(box().value).toBe("");
   });
 });
 

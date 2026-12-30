@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useId, type HTMLAttributes, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useState, type HTMLAttributes, type ReactNode } from "react";
 import { cx } from "../utils.js";
 import { DangerIcon } from "../icons.js";
 
@@ -27,6 +27,15 @@ export function useField(p: { id?: string; invalid?: boolean; required?: boolean
     disabled: p.disabled ?? f?.disabled,
     describedBy: cx(p["aria-describedby"], f?.describedBy) || undefined,
   };
+}
+
+// Ao desabilitar o campo, fecha a lista ou calendário até a próxima abertura explícita.
+export function useFieldPopup(disabled?: boolean) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (disabled) setOpen(false);
+  }, [disabled]);
+  return [open && !disabled, setOpen] as const;
 }
 
 export interface FieldProps extends Omit<HTMLAttributes<HTMLDivElement>, "id"> {

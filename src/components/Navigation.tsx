@@ -1,7 +1,8 @@
 "use client";
 import { createContext, useContext, useId, useRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
-import { cx, useControlled, useThumb } from "../utils.js";
+import { clamp, cx, useControlled, useThumb } from "../utils.js";
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon } from "../icons.js";
+import { isScriptHref } from "../href.js";
 import { useRelevo } from "./Provider.js";
 
 interface TabsCtx {
@@ -103,7 +104,7 @@ export function Breadcrumbs({ items, renderLink = (p) => <a {...p} />, className
         {items.map((it, i) => (
           <li key={i}>
             {i > 0 && <ChevronRightIcon />}
-            {i === items.length - 1 || !it.href ? <span aria-current={i === items.length - 1 ? "page" : undefined}>{it.label}</span> : renderLink({ href: it.href, children: it.label })}
+            {i === items.length - 1 || !it.href || isScriptHref(it.href) ? <span aria-current={i === items.length - 1 ? "page" : undefined}>{it.label}</span> : renderLink({ href: it.href, children: it.label })}
           </li>
         ))}
       </ol>
@@ -129,14 +130,19 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, "onCh
 /** Navega por listas longas em páginas. */
 export function Pagination({ count, page, defaultPage = 1, onPageChange, siblings = 1, className, ...rest }: PaginationProps) {
   const { labels } = useRelevo();
-  const [p, set] = useControlled(page, defaultPage, onPageChange);
+  const [selected, set] = useControlled(page, defaultPage, onPageChange);
+  const total = Number.isSafeInteger(count) && count > 0 ? count : 0;
+  const p = clamp(Number.isSafeInteger(selected) ? selected : 1, 1, total || 1);
+  const radius = Number.isSafeInteger(siblings) && siblings >= 0 ? siblings : 1;
+  // Gera só os botões visíveis. Um único número entre dois botões substitui as reticências.
+  const first = Math.max(2, p - radius);
+  const last = Math.min(total - 1, p + radius);
   const pages: (number | "gap")[] = [];
-  for (let i = 1; i <= count; i++) {
-    const near = Math.abs(i - p) <= siblings || i === 1 || i === count;
-    const single = (i === 2 && p - siblings === 3) || (i === count - 1 && p + siblings === count - 2);
-    if (near || single) pages.push(i);
-    else if (pages.at(-1) !== "gap") pages.push("gap");
-  }
+  if (total) pages.push(1);
+  if (first > 2) pages.push(first === 3 ? 2 : "gap");
+  for (let i = first; i <= last; i++) pages.push(i);
+  if (last < total - 1) pages.push(last === total - 2 ? total - 1 : "gap");
+  if (total > 1) pages.push(total);
   const key = "rv-btn rv-btn--icon rv-btn--sm";
   return (
     <nav aria-label={labels.pagination} {...rest} className={cx("rv-pages", className)}>
@@ -148,7 +154,7 @@ export function Pagination({ count, page, defaultPage = 1, onPageChange, sibling
           <button key={n} type="button" className={cx(key, n === p ? "rv-btn--primary" : "rv-btn--ghost")} aria-label={`${labels.page} ${n}`} aria-current={n === p ? "page" : undefined} onClick={() => set(n)}>{n}</button>
         ),
       )}
-      <button type="button" className={`${key} rv-btn--secondary`} aria-label={labels.next} disabled={p >= count} onClick={() => set(p + 1)}><ChevronRightIcon /></button>
+      <button type="button" className={`${key} rv-btn--secondary`} aria-label={labels.next} disabled={p >= total} onClick={() => set(p + 1)}><ChevronRightIcon /></button>
     </nav>
   );
 }

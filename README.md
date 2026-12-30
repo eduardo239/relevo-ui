@@ -108,7 +108,15 @@ Luz, sombra, texto e foco são derivados das duas cores e ajustados até passar 
 
 Campos nativos (`Input`, `Textarea`, `Checkbox`, `Switch`) usam `onChange` com o evento. As demais peças usam `onValueChange` e entregam o valor direto.
 
+No `Select`, digite o começo do nome com ou sem acentos. Para buscas no servidor, use `Combobox` com `filter={false}`, `onSearch` e `loading`. Enquanto a busca estiver em andamento, o teclado não seleciona resultados antigos.
+
 A documentação interativa, com exemplos e todas as propriedades, está em [eduardo239.github.io/relevo-ui](https://eduardo239.github.io/relevo-ui/). O código dela fica em `docs/`: rode `npm run docs:dev` para editar. Cada push na `main` atualiza a página.
+
+### Dados externos
+
+Os componentes de navegação descartam endereços `javascript:` antes de chamar `renderLink`. Quando o endereço vier de terceiros, confira também os protocolos e destinos permitidos pela aplicação.
+
+Campos desabilitados ficam fora do `FormData`. Valide os dados e as permissões novamente no servidor, inclusive para campos ocultos ou somente leitura.
 
 ## Navegadores
 

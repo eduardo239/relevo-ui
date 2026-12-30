@@ -3,7 +3,7 @@ import { forwardRef, useEffect, useId, useMemo, useRef, useState, useSyncExterna
 import { clamp, cx, mergeRefs, useControlled, useFloating } from "../utils.js";
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from "../icons.js";
 import type { Size } from "./Button.js";
-import { useField } from "./Field.js";
+import { useField, useFieldPopup } from "./Field.js";
 import { useRelevo } from "./Provider.js";
 
 const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -215,7 +215,7 @@ export function DatePicker({ value, defaultValue = null, onValueChange, placehol
   const f = useField({ id, disabled, required, invalid });
   const { locale, labels } = useRelevo();
   const [v, set] = useControlled<Date | null>(value, defaultValue, onValueChange as (d: Date | null) => void);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useFieldPopup(f.disabled);
   const anchor = useRef<HTMLSpanElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const valueId = useId();
@@ -243,7 +243,7 @@ export function DatePicker({ value, defaultValue = null, onValueChange, placehol
         <CalendarIcon />
         <span id={valueId} className={cx("rv-select__value", !v && "is-empty")}>{text}</span>
       </button>
-      {name && <input type="hidden" name={name} value={v ? iso(v) : ""} />}
+      {name && <input type="hidden" name={name} value={v ? iso(v) : ""} disabled={f.disabled} />}
       <div
         ref={floating}
        
@@ -486,7 +486,7 @@ export const DateRangePicker = /* @__PURE__ */ forwardRef<HTMLButtonElement, Dat
   const f = useField({ id, disabled, required, invalid });
   const { locale, labels } = useRelevo();
   const [v, set] = useControlled<DateRange | null>(value, defaultValue, onValueChange);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useFieldPopup(f.disabled);
   const anchor = useRef<HTMLSpanElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const valueId = useId();
@@ -514,8 +514,8 @@ export const DateRangePicker = /* @__PURE__ */ forwardRef<HTMLButtonElement, Dat
         <CalendarIcon />
         <span id={valueId} className={cx("rv-select__value", !v && "is-empty")}>{text}</span>
       </button>
-      {startName && <input type="hidden" name={startName} value={v ? iso(v.start) : ""} />}
-      {endName && <input type="hidden" name={endName} value={v ? iso(v.end) : ""} />}
+      {startName && <input type="hidden" name={startName} value={v ? iso(v.start) : ""} disabled={f.disabled} />}
+      {endName && <input type="hidden" name={endName} value={v ? iso(v.end) : ""} disabled={f.disabled} />}
       <div
         ref={floating}
         role="dialog"

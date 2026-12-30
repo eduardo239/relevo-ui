@@ -2,6 +2,7 @@
 import { forwardRef, type AnchorHTMLAttributes, type ReactNode } from "react";
 import { cx } from "../utils.js";
 import { ExternalIcon } from "../icons.js";
+import { externalRel, isScriptHref } from "../href.js";
 import { useRelevo } from "./Provider.js";
 
 export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
@@ -10,7 +11,7 @@ export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
    * @default "inline"
    */
   variant?: "inline" | "standalone" | "subtle";
-  /** Abre em nova aba, com ícone e aviso para leitores de tela. */
+  /** Abre em nova aba, com ícone e aviso para leitores de tela. Mantém `noopener noreferrer` mesmo com `rel` personalizado. */
   external?: boolean;
   /** Ícone antes do texto. */
   startIcon?: ReactNode;
@@ -24,8 +25,9 @@ export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
 export const Link = /* @__PURE__ */ forwardRef<HTMLAnchorElement, LinkProps>(function Link({ variant = "inline", external, startIcon, endIcon, renderLink, className, children, ...rest }, ref) {
   const { labels } = useRelevo();
   const props = {
-    ...(external ? { target: "_blank", rel: "noopener noreferrer" } : null),
+    ...(external ? { target: "_blank" } : null),
     ...rest,
+    ...(external ? { rel: externalRel(rest.rel) } : null),
     className: cx("rv-link", `rv-link--${variant}`, className),
     children: (
       <>
@@ -36,5 +38,6 @@ export const Link = /* @__PURE__ */ forwardRef<HTMLAnchorElement, LinkProps>(fun
       </>
     ),
   };
+  if (isScriptHref(rest.href)) return <a ref={ref} {...props} href={undefined} />;
   return renderLink ? <>{renderLink(props)}</> : <a ref={ref} {...props} />;
 });

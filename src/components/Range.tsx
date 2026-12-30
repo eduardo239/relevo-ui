@@ -66,8 +66,9 @@ const SWEEP = 270;
 const TICKS = 41;
 
 /** Botão giratório. Arraste em volta, use a roda das setas ou Page Up e Page Down. */
-export const Knob = /* @__PURE__ */ forwardRef<HTMLDivElement, KnobProps>(function Knob({ value, defaultValue = 0, onValueChange, min = 0, max = 100, step = 1, size = 160, format = String, children, disabled, name, className, style, ...rest }, ref) {
+export const Knob = /* @__PURE__ */ forwardRef<HTMLDivElement, KnobProps>(function Knob({ value, defaultValue = 0, onValueChange, min = 0, max = 100, step = 1, size = 160, format = String, children, disabled: disabledProp, name, className, style, ...rest }, ref) {
   const [v, set] = useControlled(value, defaultValue, onValueChange);
+  const { disabled } = useField({ disabled: disabledProp });
   const span = max - min || 1;
   const p = clamp((v - min) / span, 0, 1);
   const drag = useRef<{ last: number; raw: number } | null>(null);
@@ -115,7 +116,7 @@ export const Knob = /* @__PURE__ */ forwardRef<HTMLDivElement, KnobProps>(functi
         }}
         onPointerMove={(e) => {
           const d = drag.current;
-          if (!d) return;
+          if (!d || disabled) return;
           const a = angleOf(e);
           const delta = ((a - d.last + 540) % 360) - 180;
           d.last = a;
@@ -128,7 +129,7 @@ export const Knob = /* @__PURE__ */ forwardRef<HTMLDivElement, KnobProps>(functi
         <i className="rv-knob__mark" aria-hidden="true" />
         <span className="rv-knob__value" aria-hidden="true">{children ?? format(v)}</span>
       </div>
-      {name && <input type="hidden" name={name} value={v} />}
+      {name && <input type="hidden" name={name} value={v} disabled={disabled} />}
     </div>
   );
 });

@@ -2,6 +2,7 @@
 import { createContext, forwardRef, useContext, useEffect, useId, useRef, useState, type AnchorHTMLAttributes, type HTMLAttributes, type ReactElement, type ReactNode } from "react";
 import { cx, useFloating, useThumb } from "../utils.js";
 import { ChevronDownIcon } from "../icons.js";
+import { isScriptHref } from "../href.js";
 import { Tooltip } from "./Menu.js";
 
 interface NavCtx {
@@ -88,7 +89,7 @@ export function NavLink({ icon, badge, active, className, children, ...rest }: N
       </>
     ),
   };
-  const link = nav.renderLink ? nav.renderLink(props) : <a {...props} />;
+  const link = isScriptHref(rest.href) ? <a {...props} href={undefined} /> : nav.renderLink ? nav.renderLink(props) : <a {...props} />;
   return <li>{slim ? <Tooltip placement="right" content={children}>{link as ReactElement<Record<string, unknown>>}</Tooltip> : link}</li>;
 }
 

@@ -69,7 +69,7 @@ export const OTPInput = /* @__PURE__ */ forwardRef<HTMLInputElement, OTPInputPro
 
   const keys = (e: KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(e);
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || rest.readOnly) return;
     const el = e.currentTarget;
     const s = el.selectionStart ?? 0;
     const one = (el.selectionEnd ?? 0) - s === 1;

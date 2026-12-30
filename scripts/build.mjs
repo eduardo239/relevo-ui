@@ -3,9 +3,9 @@ import { build, transform } from "esbuild";
 import { execSync } from "node:child_process";
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = fileURLToPath(new URL("..", import.meta.url));
 const at = (...p) => join(root, ...p);
 const pkg = JSON.parse(await readFile(at("package.json"), "utf8"));
 
@@ -19,7 +19,7 @@ export async function buildCss() {
   return parts.join("\n");
 }
 
-if (process.argv[1] === new URL(import.meta.url).pathname) {
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await rm(at("dist"), { recursive: true, force: true });
   const files = [];
   for (const dir of ["src", "src/components"]) for (const f of await readdir(at(dir))) if (/\.tsx?$/.test(f)) files.push(at(dir, f));

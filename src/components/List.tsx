@@ -1,6 +1,7 @@
 import { createElement, forwardRef, useId, type AnchorHTMLAttributes, type HTMLAttributes, type MouseEventHandler, type ReactNode } from "react";
 import { cx } from "../cx.js";
 import { ChevronRightIcon } from "../icons.js";
+import { isScriptHref } from "../href.js";
 
 export interface ListProps extends HTMLAttributes<HTMLUListElement | HTMLOListElement> {
   /**
@@ -72,9 +73,10 @@ export interface ListItemProps extends Omit<HTMLAttributes<HTMLLIElement>, "titl
 }
 
 /** Um item da lista. Com `href` ou `onClick`, a linha inteira é clicável. */
-export const ListItem = /* @__PURE__ */ forwardRef<HTMLLIElement, ListItemProps>(function ListItem({ title, description, icon, start, meta, action, href, onClick, selected, disabled, chevron = href !== undefined, renderLink = (p) => <a {...p} />, className, children, ...rest }, ref) {
+export const ListItem = /* @__PURE__ */ forwardRef<HTMLLIElement, ListItemProps>(function ListItem({ title, description, icon, start, meta, action, href, onClick, selected, disabled: disabledProp, chevron = href !== undefined, renderLink = (p) => <a {...p} />, className, children, ...rest }, ref) {
   const id = useId();
   const text = title ?? children;
+  const disabled = disabledProp || isScriptHref(href);
   const main = {
     className: "rv-rows__main",
     "aria-current": selected ? ("true" as const) : undefined,

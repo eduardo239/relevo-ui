@@ -2,6 +2,7 @@
 import { Children, forwardRef, useId, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type CSSProperties, type DetailsHTMLAttributes, type HTMLAttributes, type ReactNode, type TableHTMLAttributes } from "react";
 import { cx } from "../utils.js";
 import { CheckIcon, CloseIcon, MinusIcon, TrendDownIcon, TrendUpIcon } from "../icons.js";
+import { isScriptHref } from "../href.js";
 import { useRelevo } from "./Provider.js";
 
 export type Tone = "neutral" | "primary" | "success" | "warning" | "danger" | "info";
@@ -90,7 +91,8 @@ export interface MediaCardProps extends Omit<HTMLAttributes<HTMLElement>, "title
 }
 
 /** Cartão com imagem embutida em uma moldura escavada, para produtos, lugares e notícias. */
-export const MediaCard = /* @__PURE__ */ forwardRef<HTMLElement, MediaCardProps>(function MediaCard({ media, title, meta, description, badge, footer, orientation = "vertical", href, renderLink = (p) => <a {...p} />, level = 2, headingLevel = 3, className, children, ...rest }, ref) {
+export const MediaCard = /* @__PURE__ */ forwardRef<HTMLElement, MediaCardProps>(function MediaCard({ media, title, meta, description, badge, footer, orientation = "vertical", href: destination, renderLink = (p) => <a {...p} />, level = 2, headingLevel = 3, className, children, ...rest }, ref) {
+  const href = isScriptHref(destination) ? undefined : destination;
   const H = `h${headingLevel}` as "h3";
   return (
     <article ref={ref} {...rest} data-level={level} className={cx("rv-surface rv-surface--raised rv-r-card rv-card rv-mcard", `rv-mcard--${orientation}`, href && "rv-card--hover", className)}>

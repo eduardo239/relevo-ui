@@ -3,7 +3,7 @@ import { forwardRef, Fragment, useEffect, useId, useRef, useState, type CSSPrope
 import { cx, fold, mergeRefs, useControlled, useFloating } from "../utils.js";
 import { CheckIcon, ChevronDownIcon, CloseIcon, PlusIcon } from "../icons.js";
 import type { Size } from "./Button.js";
-import { useField } from "./Field.js";
+import { useField, useFieldPopup } from "./Field.js";
 import { useRelevo } from "./Provider.js";
 import type { SelectOption } from "./Select.js";
 
@@ -26,7 +26,7 @@ export interface ComboboxBaseProps {
    * @default true
    */
   filter?: boolean;
-  /** Mostra que as opções estão chegando. */
+  /** Mostra que as opções estão chegando e impede selecionar resultados antigos. */
   loading?: boolean;
   /** Oferece criar o que foi digitado quando não existe opção igual. Recebe o texto. */
   onCreate?: (text: string) => void;
@@ -61,36 +61,44 @@ const Core = /* @__PURE__ */ forwardRef<HTMLInputElement, CoreProps>(function Co
   const f = useField({ ...p, "aria-label": ariaLabel });
   const { labels } = useRelevo();
   const [text, setText] = useState<string | null>(null);
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
+  const [open, setOpen] = useFieldPopup(f.disabled);
+  const [cursor, setCursor] = useState(0);
+  const [selectedLabels, setSelectedLabels] = useState(() => new Map<string, string>());
   const anchor = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const list = useId();
   const floating = useFloating(anchor, open, { matchWidth: true, onDismiss: () => setOpen(false) });
 
-  const byValue = (v: string) => options.find((o) => o.value === v);
-  const current = multi ? "" : (byValue(chosen[0] ?? "")?.label ?? "");
+  const labelFor = (v: string) => options.find((o) => o.value === v)?.label ?? (!filter ? selectedLabels.get(v) : undefined);
+  const current = multi || !chosen.length ? "" : (labelFor(chosen[0]!) ?? "");
+  const update = (values: string[]) => {
+    // A busca remota pode limpar as opções assim que uma delas é escolhida.
+    if (!filter) setSelectedLabels(new Map(values.map((v) => [v, labelFor(v) ?? v])));
+    setChosen(values);
+  };
   const typed = text ?? "";
   const needle = fold(typed.trim());
-  const found = filter && needle ? options.filter((o) => fold(`${o.label} ${o.keywords ?? ""}`).includes(needle)) : options;
+  const found = loading ? [] : filter && needle ? options.filter((o) => fold(`${o.label} ${o.keywords ?? ""}`).includes(needle)) : options;
   const fresh = !!onCreate && !!needle && !loading && !options.some((o) => fold(o.label) === needle);
   const full = multi && max !== undefined && chosen.length >= max;
   const blocked = (o: ComboboxOption) => !!o.disabled || (full && !chosen.includes(o.value));
   const total = found.length + (fresh ? 1 : 0);
+  const candidate = cursor < total && (!found[cursor] || !blocked(found[cursor])) ? cursor : found.findIndex((o) => !blocked(o));
+  const active = candidate < 0 && fresh ? found.length : candidate;
 
   useEffect(() => {
-    if (open) document.getElementById(`${list}-${active}`)?.scrollIntoView?.({ block: "nearest" });
+    if (open && active >= 0) document.getElementById(`${list}-${active}`)?.scrollIntoView?.({ block: "nearest" });
   }, [open, active, list]);
 
   const show = () => {
     if (f.disabled || open) return;
     const at = multi ? -1 : options.findIndex((o) => o.value === chosen[0]);
-    setActive(Math.max(at, 0));
+    setCursor(Math.max(at, 0));
     setOpen(true);
   };
   const search = (t: string) => {
     setText(t);
-    setActive(0);
+    setCursor(0);
     setOpen(true);
     onSearch?.(t);
   };
@@ -98,7 +106,7 @@ const Core = /* @__PURE__ */ forwardRef<HTMLInputElement, CoreProps>(function Co
     if (text) onSearch?.("");
     setText(null);
   };
-  const remove = (v: string) => setChosen(chosen.filter((x) => x !== v));
+  const remove = (v: string) => update(chosen.filter((x) => x !== v));
   const pick = (i: number) => {
     if (fresh && i === found.length) {
       onCreate!(typed.trim());
@@ -109,21 +117,21 @@ const Core = /* @__PURE__ */ forwardRef<HTMLInputElement, CoreProps>(function Co
     if (!o || blocked(o)) return;
     if (multi) {
       if (chosen.includes(o.value)) remove(o.value);
-      else setChosen([...chosen, o.value]);
+      else update([...chosen, o.value]);
       if (text) {
         reset();
-        setActive(options.indexOf(o));
+        setCursor(options.indexOf(o));
       }
     } else {
-      setChosen([o.value]);
+      update([o.value]);
       reset();
       setOpen(false);
     }
   };
   const move = (dir: 1 | -1) => {
     for (let n = 1; n <= total; n++) {
-      const i = (active + dir * n + total * n) % total;
-      if (i === found.length || !blocked(found[i]!)) return setActive(i);
+      const i = (active + dir * n + total) % total;
+      if (i === found.length || !blocked(found[i]!)) return setCursor(i);
     }
   };
 
@@ -153,7 +161,7 @@ const Core = /* @__PURE__ */ forwardRef<HTMLInputElement, CoreProps>(function Co
   const row = (o: ComboboxOption, i: number) => {
     const on = chosen.includes(o.value);
     return (
-      <div key={o.value} id={`${list}-${i}`} role="option" aria-selected={on} aria-disabled={blocked(o) || undefined} className={cx("rv-item", i === active && "is-active")} onPointerMove={() => i !== active && !blocked(o) && setActive(i)} onPointerDown={(e) => e.preventDefault()} onClick={() => pick(i)}>
+      <div key={o.value} id={`${list}-${i}`} role="option" aria-selected={on} aria-disabled={blocked(o) || undefined} className={cx("rv-item", i === active && "is-active")} onPointerMove={() => i !== active && !blocked(o) && setCursor(i)} onPointerDown={(e) => e.preventDefault()} onClick={() => pick(i)}>
         {o.icon}
         <span className="rv-item__text">
           {mark(o.label)}
@@ -183,7 +191,7 @@ const Core = /* @__PURE__ */ forwardRef<HTMLInputElement, CoreProps>(function Co
       >
         {startIcon && <span className="rv-input__icon">{startIcon}</span>}
         {multi && chosen.map((v) => {
-          const label = byValue(v)?.label ?? v;
+          const label = labelFor(v) ?? v;
           return (
             <span key={v} className="rv-chip rv-combo__chip">
               <span>{label}</span>
@@ -201,7 +209,7 @@ const Core = /* @__PURE__ */ forwardRef<HTMLInputElement, CoreProps>(function Co
           aria-autocomplete="list"
           aria-expanded={open}
           aria-controls={list}
-          aria-activedescendant={open && total ? `${list}-${active}` : undefined}
+          aria-activedescendant={open && active >= 0 ? `${list}-${active}` : undefined}
           aria-label={ariaLabel}
           aria-describedby={f.describedBy}
           aria-invalid={f.invalid || undefined}
@@ -214,7 +222,7 @@ const Core = /* @__PURE__ */ forwardRef<HTMLInputElement, CoreProps>(function Co
           onFocus={(e) => !multi && e.target.select()}
           onBlur={() => {
             // Apagar todo o texto e sair é um jeito de limpar; qualquer outro texto solto volta ao que estava.
-            if (!multi && clearable && text === "" && chosen.length) setChosen([]);
+            if (!multi && clearable && text === "" && chosen.length) update([]);
             reset();
             setOpen(false);
           }}
@@ -228,7 +236,7 @@ const Core = /* @__PURE__ */ forwardRef<HTMLInputElement, CoreProps>(function Co
             aria-label={labels.clear}
             onPointerDown={(e) => e.preventDefault()}
             onClick={() => {
-              setChosen([]);
+              update([]);
               reset();
               input.current?.focus();
             }}
@@ -238,12 +246,12 @@ const Core = /* @__PURE__ */ forwardRef<HTMLInputElement, CoreProps>(function Co
         )}
         <ChevronDownIcon className={cx("rv-select__chev rv-combo__chev", open && "is-open")} />
       </div>
-      {name && (multi ? chosen.map((v) => <input key={v} type="hidden" name={name} value={v} />) : <input type="hidden" name={name} value={chosen[0] ?? ""} />)}
+      {name && (multi ? chosen.map((v) => <input key={v} type="hidden" name={name} value={v} disabled={f.disabled} />) : <input type="hidden" name={name} value={chosen[0] ?? ""} disabled={f.disabled} />)}
       <div ref={floating} className="rv-pop" hidden={!open}>
         <div id={list} role="listbox" aria-multiselectable={multi || undefined} aria-label={ariaLabel} aria-labelledby={ariaLabel ? undefined : f.labelId} aria-busy={loading || undefined} className="rv-list">
           {!loading && groups.map((g, i) => (g.name ? <div key={g.name} role="group" aria-labelledby={`${list}-g${i}`}><div id={`${list}-g${i}`} role="presentation" className="rv-list__head">{g.name}</div>{g.rows}</div> : <Fragment key={i}>{g.rows}</Fragment>))}
           {fresh && (
-            <div id={`${list}-${found.length}`} role="option" aria-selected={false} className={cx("rv-item", active === found.length && "is-active")} onPointerMove={() => setActive(found.length)} onPointerDown={(e) => e.preventDefault()} onClick={() => pick(found.length)}>
+            <div id={`${list}-${found.length}`} role="option" aria-selected={false} className={cx("rv-item", active === found.length && "is-active")} onPointerMove={() => setCursor(found.length)} onPointerDown={(e) => e.preventDefault()} onClick={() => pick(found.length)}>
               <PlusIcon />
               <span className="rv-item__text">{labels.create} “{typed.trim()}”</span>
             </div>

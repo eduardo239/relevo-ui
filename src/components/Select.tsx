@@ -1,9 +1,9 @@
 "use client";
 import { forwardRef, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { cx, useControlled, useFloating } from "../utils.js";
+import { cx, fold, useControlled, useFloating } from "../utils.js";
 import { CheckIcon, ChevronDownIcon } from "../icons.js";
 import type { Size } from "./Button.js";
-import { useField } from "./Field.js";
+import { useField, useFieldPopup } from "./Field.js";
 import { useRelevo } from "./Provider.js";
 
 export interface SelectOption {
@@ -37,12 +37,12 @@ export interface SelectProps {
   style?: CSSProperties;
 }
 
-/** Lista de escolha única, com setas, Home, End e busca ao digitar. */
+/** Lista de escolha única, com setas, Home, End e busca ao digitar sem diferenciar acentos. */
 export const Select = /* @__PURE__ */ forwardRef<HTMLButtonElement, SelectProps>(function Select({ options, value, defaultValue = "", onValueChange, placeholder, size = "md", name, className, style, "aria-label": ariaLabel, ...p }, ref) {
   const f = useField({ ...p, "aria-label": ariaLabel });
   const { labels } = useRelevo();
   const [v, set] = useControlled(value, defaultValue, onValueChange);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useFieldPopup(f.disabled);
   const [active, setActive] = useState(-1);
   const anchor = useRef<HTMLSpanElement>(null);
   const list = useId();
@@ -90,7 +90,8 @@ export const Select = /* @__PURE__ */ forwardRef<HTMLButtonElement, SelectProps>
       const t = typed.current;
       t.text = Date.now() - t.at > 600 ? key : t.text + key;
       t.at = Date.now();
-      const i = options.findIndex((o) => !o.disabled && o.label.toLocaleLowerCase().startsWith(t.text.toLocaleLowerCase()));
+      const prefix = fold(t.text);
+      const i = options.findIndex((o) => !o.disabled && fold(o.label).startsWith(prefix));
       if (i >= 0) open ? setActive(i) : set(options[i]!.value);
     }
   };
@@ -120,7 +121,7 @@ export const Select = /* @__PURE__ */ forwardRef<HTMLButtonElement, SelectProps>
         <span id={valueId} className={cx("rv-select__value", !current && "is-empty")}>{current?.label ?? placeholder ?? labels.select}</span>
         <ChevronDownIcon className="rv-select__chev" />
       </button>
-      {name && <input type="hidden" name={name} value={v} />}
+      {name && <input type="hidden" name={name} value={v} disabled={f.disabled} />}
       <div ref={floating} className="rv-pop" hidden={!open}>
         <ul id={list} role="listbox" className="rv-list" aria-label={ariaLabel} aria-labelledby={ariaLabel ? undefined : f.labelId}>
           {options.map((o, i) => (
